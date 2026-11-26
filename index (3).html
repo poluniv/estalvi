@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anàlisi de factures d’aigua i llum</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--tx:#1d2a2e;--mut:#5c6b70;--ln:#e1e6e3;--aigua:#1f7fc2;--llum:#c47f00;--ok:#1b7f4b;--warn:#b4531a;--acc:#1f7fc2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101619;--card:#182126;--tx:#e8eef0;--mut:#9aabb0;--ln:#2a373d;--aigua:#4aa8ea;--llum:#f2b33d;--ok:#4cc38a;--warn:#f0a35e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101619;--card:#182126;--tx:#e8eef0;--mut:#9aabb0;--ln:#2a373d;--aigua:#4aa8ea;--llum:#f2b33d;--ok:#4cc38a;--warn:#f0a35e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 12px}
+.sub{color:var(--mut);margin:0 0 20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:24px}
+.big{background:var(--card);border:2px solid var(--ln);border-radius:16px;padding:28px 20px;text-align:left;cursor:pointer;color:var(--tx);font:inherit}
+.big:hover,.big:focus-visible{border-color:var(--c)}
+.big .ic{font-size:2.6rem}.big b{display:block;font-size:1.3rem;margin:6px 0 4px;color:var(--c)}
+.big small{color:var(--mut);display:block}
+.big .st{margin-top:12px;font-size:.9rem}
+.t-aigua{--acc:var(--aigua);--c:var(--aigua)}.t-llum{--acc:var(--llum);--c:var(--llum)}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:18px;margin-top:16px}
+.back,.btn,.tg button{font:inherit;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:8px 14px;cursor:pointer}
+.btn{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.back{margin-bottom:8px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--mut)}
+input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);width:100%}
+.err{color:var(--warn);font-size:.9rem;min-height:1.2em;margin:8px 0 0}
+.hint{color:var(--mut);font-size:.85rem;margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.k{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
+.k span{display:block;font-size:.8rem;color:var(--mut)}.k b{font-size:1.25rem;color:var(--acc)}
+.tg{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+svg{width:100%;height:auto;display:block}
+.gl{stroke:var(--ln)}.ax{fill:var(--mut);font-size:11px}.bar{fill:var(--acc)}
+.vl,.avl{fill:var(--tx);font-size:10.5px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.avl{fill:var(--mut);font-weight:500}.avg{stroke:var(--mut);stroke-dasharray:5 4}
+ul{margin:0;padding-left:20px}li{margin:6px 0}
+.adv{list-style:none;padding:0}.adv li{padding:8px 10px;border-radius:10px;background:var(--bg);margin:8px 0}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:520px}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--ln)}th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600}
+.del{border:0;background:none;color:var(--warn);cursor:pointer;font:inherit}
+input[type=range]{padding:0;accent-color:var(--acc)}
+.res{font-weight:600;color:var(--ok);margin:8px 0 0}
+.box{box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 28px rgba(0,0,0,.06)}
+.cw{position:relative}
+.bar{fill:url(#gb);animation:gr .8s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:bottom}
+.bar.cur{filter:drop-shadow(0 6px 10px color-mix(in srgb,var(--acc) 40%,transparent))}
+@keyframes gr{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){.bar{animation:none}}
+.gl{stroke-dasharray:3 5}
+.ln{fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:var(--card);stroke:var(--acc);stroke-width:2.6}
+.hit{fill:transparent}.hit:hover{fill:var(--acc);fill-opacity:.08}
+.pl{fill:var(--card);stroke:var(--ln)}
+.avl{fill:var(--mut);font-size:10.5px;font-weight:600;stroke:none}
+.rf{stroke:var(--ok);stroke-dasharray:2 4;stroke-width:2}
+.tip{position:absolute;pointer-events:none;background:var(--tx);color:var(--bg);padding:8px 11px;border-radius:10px;font-size:.8rem;line-height:1.45;opacity:0;transform:translateX(-50%);transition:opacity .12s;white-space:nowrap;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.tip.on{opacity:1}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:16px}.two .box{margin-top:0}
+.num{font-size:1.8rem;font-weight:700;color:var(--acc);margin:0}.num small{display:block;font-size:.85rem;font-weight:400;color:var(--mut)}
+.sr{display:grid;grid-template-columns:78px 1fr 56px;gap:8px;align-items:center;margin:8px 0;font-size:.88rem}
+.sb{background:var(--bg);border-radius:6px;height:12px;overflow:hidden}
+.sb i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 50%,transparent));border-radius:6px}
+.sr b{text-align:right}
+.cf{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+details{border-top:1px solid var(--ln);padding:8px 0}summary{cursor:pointer;font-weight:600}details p{margin:6px 0 2px;color:var(--mut)}
+.tag{font-size:.7rem;background:var(--warn);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px}
+ol{margin:0;padding-left:22px}
+.ed{color:var(--acc)}
+.tr{stroke:var(--acc);stroke-width:2;stroke-dasharray:1 6;stroke-linecap:round}
+.vb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 16px 0;max-width:860px;margin:0 auto}
+.vb button{font:inherit;font-size:.8rem;border-radius:999px;border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:5px 11px;cursor:pointer}
+.vb button[aria-pressed='true']{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.vlab{font-size:.8rem;color:var(--mut)}
+.bn{display:none}
+html[data-mode='mobile'] .bn{display:flex;position:sticky;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--ln);padding:6px 8px;z-index:20}
+.bn button{flex:1;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:.72rem;border:0;background:none;color:var(--mut);padding:6px 0;min-height:48px;cursor:pointer;border-radius:12px}
+.bn button span{font-size:1.25rem;line-height:1.2}
+.bn button[aria-pressed='true']{color:var(--tx);background:var(--bg);font-weight:700}
+html[data-mode='mobile'] #shell{max-width:430px;margin:0 auto;background:var(--bg)}
+html[data-mode='mobile'] .vb,html[data-mode='mobile'] main{max-width:none}
+@media (min-width:500px){html[data-mode='mobile'] #shell{margin:16px auto;border:1px solid var(--ln);border-radius:28px;overflow:clip;box-shadow:0 20px 60px rgba(0,0,0,.18)}}
+html[data-mode='mobile'] main{padding:12px 14px 24px}
+html[data-mode='mobile'] h1{font-size:1.4rem}
+html[data-mode='mobile'] .kpis,html[data-mode='mobile'] .cf,html[data-mode='mobile'] form{grid-template-columns:1fr 1fr}
+html[data-mode='mobile'] .cards,html[data-mode='mobile'] .two{grid-template-columns:1fr}
+html[data-mode='mobile'] form .btn{grid-column:1/-1;min-height:46px}
+html[data-mode='mobile'] .back,html[data-mode='mobile'] .tg button{min-height:42px}
+html[data-mode='mobile'] .tg{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+html[data-mode='mobile'] .tg button{white-space:nowrap}
+html[data-mode='mobile'] .box{padding:14px}
+html[data-mode='mobile'] .k b{font-size:1.1rem}
+textarea{font:inherit;font-size:.8rem;width:100%;padding:8px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);margin-top:8px}
+</style>
+</head>
+<body>
+<div id="shell"><div class="vb" id="vb"></div><main id="app"></main><nav class="bn" id="bn" aria-label="Navegació"></nav></div>
+<script>
+var M=['gen.','febr.','març','abr.','maig','juny','jul.','ag.','set.','oct.','nov.','des.'];
+var CFG={
+ aigua:{t:'Factures d’aigua',ic:'💧',u:'m³',d:'Consum en m³, cost per dia i litres per persona i dia.',
+  tips:['Detecta fuites: tanca tots els punts d’aigua i mira si el comptador es mou. Una cisterna que degota pot malgastar milers de litres l’any.',
+  'Instal·la airejadors a les aixetes i un capçal de dutxa eficient: redueixen molt el cabal sense perdre confort.',
+  'Dutxa-te en lloc de fer un bany i tanca l’aixeta mentre t’ensabones o et renti les dents.',
+  'Usa la rentadora i el rentaplats només plens i en programa eco.',
+  'Rega a primera hora o al vespre, amb goteig, i aprofita l’aigua de rentar verdures per a les plantes.',
+  'Si la cisterna no és de doble descàrrega, valora canviar-la o instal·lar un mecanisme d’aturada.']},
+ llum:{t:'Factures de llum',ic:'⚡',u:'kWh',d:'Consum en kWh, cost per dia i comparació amb una llar mitjana.',
+  tips:['Si tens discriminació horària, posa rentadora, rentaplats i forn en hores vall (de 0 a 8 h, caps de setmana i festius).',
+  'Compara tarifes i comercialitzadores, i revisa que la potència contractada s’ajusti al que necessites realment.',
+  'Desconnecta els aparells en espera (stand-by) amb una regleta amb interruptor.',
+  'Canvia les bombetes per LED: consumeixen molt menys i duren més.',
+  'Climatització: uns 21 °C a l’hivern i 25–26 °C a l’estiu; cada grau de diferència es nota a la factura.',
+  'Nevera i congelador: lluny de fonts de calor, amb les gomes de la porta en bon estat i descongelats sovint.']}
+};
+var S={aigua:{rows:[],pers:3},llum:{rows:[],pers:3}},mode='e',sav=10;
+try{var raw=localStorage.getItem('factures-v1');if(raw){var o=JSON.parse(raw);if(o&&o.aigua&&o.llum&&Array.isArray(o.aigua.rows)&&Array.isArray(o.llum.rows))S=o;}}catch(x){}
+function save(){try{localStorage.setItem('factures-v1',JSON.stringify(S));}catch(x){}}
+function fmt(n,d){if(d===undefined)d=2;return n.toLocaleString('ca-ES',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function lab(m){return M[+m.slice(5,7)-1]+' '+m.slice(2,4);}
+function days(r){return r.d||30;}
+function sorted(t){return S[t].rows.slice().sort(function(a,b){return a.m<b.m?-1:a.m>b.m?1:0;});}
+function stats(rows){var e=0,q=0,d=0;rows.forEach(function(r){e+=r.e;q+=r.q;d+=days(r);});
+ return{dE:e/d,dQ:q/d,pu:q>0?e/q:0,year:e/d*365,month:e/d*30.4};}
+function decs(st){for(var i=0;i<4;i++){var m=st*Math.pow(10,i);if(Math.abs(m-Math.round(m))<1e-9)return i;}return 3;}
+function metric(r,k){return k==='e'?r.e:k==='q'?r.q:k==='pu'?r.e/r.q:r.q/days(r);}
+function ulab(k,t){var u=CFG[t].u;return k==='e'?'€':k==='q'?u:k==='pu'?'€/'+u:u+'/dia';}
+function chart(rows,k,t){
+ var c=CFG[t],d=rows.slice(-12),n=d.length,W=Math.max(240,Math.min(780,Math.round(document.getElementById('cw').clientWidth||320))),H=300,L=W<480?44:56,R=14,T=36,B=38,iw=W-L-R,ih=H-T-B,ul=ulab(k,t);
+ var vals=d.map(function(r){return metric(r,k);}),ref=null;
+ if(k==='dq')ref=t==='aigua'?110*(S.aigua.pers||1)/1000:275/30.4;
+ var mx=Math.max.apply(null,vals.concat([ref||0,0.0001]));
+ var rw=mx/4,p=Math.pow(10,Math.floor(Math.log10(rw))),f=rw/p,st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p,nt=Math.ceil(mx/st-1e-9),top=st*nt,dc=decs(st);
+ function y(v){return T+ih-v/top*ih;}
+ var bw=iw/n,bar=(k==='e'||k==='q'),w=Math.min(48,bw*.6),i;
+ var g='<defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:.4"/></linearGradient><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:0"/></linearGradient></defs>';
+ g+='<text class="ax" x="'+L+'" y="16" font-weight="600">'+ul+'</text>';
+ for(i=0;i<=nt;i++){g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(i*st)+'" y2="'+y(i*st)+'"/><text class="ax" x="'+(L-8)+'" y="'+(y(i*st)+4)+'" text-anchor="end">'+fmt(i*st,dc)+'</text>';}
+ var vd=k==='pu'?3:(mx>=100?0:1),xs=d.map(function(r,j){return L+bw*(j+.5);}),ys=vals.map(y);
+ if(bar){d.forEach(function(r,j){var h=vals[j]/top*ih;g+='<rect class="bar'+(j===n-1?' cur':'')+'" style="animation-delay:'+(j*50)+'ms" x="'+(xs[j]-w/2)+'" y="'+ys[j]+'" width="'+w+'" height="'+Math.max(h,1)+'" rx="5"/>';});}
+ else{var pt='M'+xs[0]+' '+ys[0],q;
+  for(q=0;q<n-1;q++){var p0=q>0?q-1:q,p3=q<n-2?q+2:q+1;
+   var c1=Math.min(T+ih,Math.max(T,ys[q]+(ys[q+1]-ys[p0])/6)),c2=Math.min(T+ih,Math.max(T,ys[q+1]-(ys[p3]-ys[q])/6));
+   pt+=' C'+(xs[q]+(xs[q+1]-xs[p0])/6)+' '+c1+' '+(xs[q+1]-(xs[p3]-xs[q])/6)+' '+c2+' '+xs[q+1]+' '+ys[q+1];}
+  if(n>1)g+='<path d="'+pt+' L'+xs[n-1]+' '+(T+ih)+' L'+xs[0]+' '+(T+ih)+' Z" fill="url(#ga)"/>';
+  g+='<path class="ln" d="'+pt+'"/>';
+  d.forEach(function(r,j){g+='<circle class="dot" cx="'+xs[j]+'" cy="'+ys[j]+'" r="'+(j===n-1?6:4)+'"/>';});}
+ d.forEach(function(r,j){
+  if(bw>=40||j===n-1)g+='<text class="vl" x="'+xs[j]+'" y="'+(ys[j]-(bar?7:12))+'" text-anchor="middle">'+fmt(vals[j],vd)+'</text>';
+  if(bw>=40||(n-1-j)%2===0)g+='<text class="ax" x="'+xs[j]+'" y="'+(H-14)+'" text-anchor="middle">'+lab(r.m)+'</text>';});
+ function pill(v,txt,cls,o){o=o||0;var wd=txt.length*6.3+16,yy=y(v);return '<line class="'+cls+'" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><rect class="pl" x="'+(W-R-wd)+'" y="'+(yy-10+o)+'" width="'+wd+'" height="20" rx="10"/><text class="avl" x="'+(W-R-wd/2)+'" y="'+(yy+4+o)+'" text-anchor="middle">'+txt+'</text>';}
+ var av=vals.reduce(function(a,b){return a+b;},0)/n;
+ g+=pill(av,'Mitjana '+fmt(av,dc>2?3:2),'avg');
+ if(n>=3){var sx=0,sy=0,sxx=0,sxy=0,ii;for(ii=0;ii<n;ii++){sx+=ii;sy+=vals[ii];}var mxi=sx/n,myi=sy/n;for(ii=0;ii<n;ii++){sxx+=(ii-mxi)*(ii-mxi);sxy+=(ii-mxi)*(vals[ii]-myi);}var sl=sxy/sxx,ic=myi-sl*mxi,y0=Math.min(T+ih,Math.max(T,y(ic))),y1=Math.min(T+ih,Math.max(T,y(ic+sl*(n-1))));g+='<line class="tr" x1="'+xs[0]+'" x2="'+xs[n-1]+'" y1="'+y0+'" y2="'+y1+'"/><text class="ax" x="'+(W-R)+'" y="16" text-anchor="end" font-weight="600">Tendència: '+(sl>=0?'▲ +':'▼ ')+fmt(sl,dc>2?3:2)+' '+ul+'/factura</text>';}
+ if(ref!==null)g+=pill(ref,'Referència '+fmt(ref,2),'rf',Math.abs(y(ref)-y(av))<24?(y(ref)<=y(av)?-24:24):0);
+ d.forEach(function(r,j){var pv=j>0?metric(d[j-1],k):null,tp=lab(r.m)+'|Import: '+fmt(r.e)+' €|Consum: '+fmt(r.q)+' '+c.u+'|Preu: '+fmt(r.e/r.q,3)+' €/'+c.u+'|Per dia: '+fmt(r.q/days(r))+' '+c.u;
+  if(pv)tp+='|'+(vals[j]>=pv?'▲ +':'▼ ')+fmt((vals[j]/pv-1)*100,1)+' % vs anterior';
+  g+='<rect class="hit" x="'+(L+bw*j)+'" y="'+T+'" width="'+bw+'" height="'+ih+'" data-tip="'+tp+'"/>';});
+ return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gràfic: '+ul+' per mesos">'+g+'</svg>';
+}
+function drawChart(){var el=document.getElementById('cw');if(!el)return;var t=route();el.innerHTML=chart(sorted(t),mode,t)+'<div class="tip" id="tip"></div>';}
+function showTip(h){var tip=document.getElementById('tip'),cw=document.getElementById('cw');if(!tip||!cw)return;var p=h.getAttribute('data-tip').split('|');tip.innerHTML='<b>'+p[0]+'</b><br>'+p.slice(1).join('<br>');tip.classList.add('on');var a=h.getBoundingClientRect(),b=cw.getBoundingClientRect(),w=tip.offsetWidth,x=a.left-b.left+a.width/2;x=Math.min(Math.max(x,w/2+4),b.width-w/2-4);tip.style.left=x+'px';tip.style.top=(a.top-b.top+8)+'px';}
+function hideTip(){var t=document.getElementById('tip');if(t)t.classList.remove('on');}
+function calc(){var e1=document.getElementById('c1');if(!e1)return;var t=route(),o=document.getElementById('cr');
+ function v(i){return parseFloat(document.getElementById('c'+i).value)||0;}
+ if(t==='llum'){var kwh=v(1)/1000*v(2)*v(3),cost=kwh*v(4);o.textContent='Consum: '+fmt(kwh)+' kWh al mes · Cost: '+fmt(cost)+' € al mes ('+fmt(cost*12,0)+' € l’any).';}
+ else{var m3=v(1)*v(2)*v(3)*4.35/1000,cm=m3*v(4),pm=v(2)*v(3)*4.35/1000*v(4);o.textContent='Les dutxes gasten '+fmt(m3)+' m³ al mes ('+fmt(cm)+' €). Cada minut menys per dutxa estalvia uns '+fmt(pm)+' € al mes.';}}
+var MODES=['e','q','pu','dq'];
+function mlab(k,t){var u=CFG[t].u;return k==='e'?'Import (€)':k==='q'?'Consum ('+u+')':k==='pu'?'Preu (€/'+u+')':'Consum per dia';}
+var MNOTE={e:'Import total de cada factura.',q:'Consum facturat a cada període. Si els períodes tenen durades diferents, mira el consum per dia.',pu:'Cost total dividit pel consum: inclou els termes fixos, per això puja quan consumeixes poc.',dq:'Consum normalitzat per dia, comparable entre factures. La línia verda és una referència orientativa.'};
+function reg(rows){if(rows.length<3)return null;var xs=rows.map(function(r){return r.q/days(r);}),ys=rows.map(function(r){return r.e/days(r);}),n=rows.length,mx=0,my=0,i;
+ for(i=0;i<n;i++){mx+=xs[i]/n;my+=ys[i]/n;}
+ var sxx=0,sxy=0;for(i=0;i<n;i++){sxx+=(xs[i]-mx)*(xs[i]-mx);sxy+=(xs[i]-mx)*(ys[i]-my);}
+ if(sxx<1e-9)return null;var b=sxy/sxx,a=my-b*mx;return(b>0&&a>=0)?{a:a,b:b}:null;}
+function seasons(rows){return[['Hivern',[12,1,2]],['Primavera',[3,4,5]],['Estiu',[6,7,8]],['Tardor',[9,10,11]]].map(function(x){var q=0,d=0;rows.forEach(function(r){if(x[1].indexOf(+r.m.slice(5,7))>-1){q+=r.q;d+=days(r);}});return{n:x[0],v:d?q/d:null};});}
+function costBox(t,rows,s){var c=CFG[t],rg=reg(rows),se=seasons(rows),mv=Math.max.apply(null,se.map(function(x){return x.v||0;})),h='<div class="two"><div class="box"><h2>Estructura del cost</h2>';
+ if(rg)h+='<p class="num">'+fmt(rg.a*30.4)+' € <small>al mes de part fixa estimada</small></p><p class="hint">És un '+fmt(rg.a/s.dE*100,0)+' % de la despesa mitjana i no depèn del que consumeixis. Cada '+c.u+' addicional costa uns '+fmt(rg.b,3)+' €.</p><p class="hint">Estimació estadística a partir de les teves factures; pot diferir de la factura real.</p>';
+ else h+='<p class="hint">Amb 3 factures o més i consums diferents podré estimar quina part de la factura és fixa i quina depèn del consum.</p>';
+ h+='</div><div class="box"><h2>Estacionalitat</h2><p class="hint" style="margin:0 0 6px">Consum mitjà per dia ('+c.u+'/dia) segons l’estació.</p>';
+ se.forEach(function(x){if(x.v!==null&&mv>0)h+='<div class="sr"><span>'+x.n+'</span><div class="sb"><i style="width:'+(x.v/mv*100)+'%"></i></div><b>'+fmt(x.v)+'</b></div>';});
+ if(mv<=0)h+='<p class="hint">Encara no hi ha dades.</p>';
+ return h+'</div></div>';}
+function calcBox(t,s){var pr=s?s.pu.toFixed(3):(t==='llum'?'0.200':'2.500'),h='<div class="box"><h2>'+(t==='llum'?'Calculadora: quant costa un aparell?':'Calculadora: quant costen les dutxes?')+'</h2><div class="cf">';
+ function f(i,l,v){return '<label>'+l+'<input class="ci" id="c'+i+'" type="number" min="0" step="any" value="'+v+'"></label>';}
+ if(t==='llum')h+=f(1,'Potència (W)',1000)+f(2,'Hores al dia',2)+f(3,'Dies al mes',30)+f(4,'Preu (€/kWh)',pr);
+ else h+=f(1,'Minuts per dutxa',5)+f(2,'Cabal (L/min)',10)+f(3,'Dutxes per setmana (llar)',14)+f(4,'Preu (€/m³)',pr);
+ return h+'</div><p class="res" id="cr"></p><p class="hint">'+(s?'El preu és la mitjana de les teves factures, que inclou termes fixos: és una estimació prudent.':'Preu orientatiu; edita’l amb el de la teva factura.')+'</p></div>';}
+function budgetBox(t,rows,s){var b=S[t].bud||0,r3=rows.slice(-3),e=0,d=0;r3.forEach(function(r){e+=r.e;d+=days(r);});var nx=e/d*30.4,h='<div class="box"><h2>Pressupost i previsió</h2><div class="cf"><label>Pressupost mensual (€)<input id="bud" type="number" min="0" step="any" value="'+(b||'')+'" placeholder="Ex. 60"></label></div><p class="hint">Previsió d’una factura mensual (segons els darrers '+r3.length+' períodes): <b>'+fmt(nx)+' €</b>.</p>';
+ if(b>0){var pc=nx/b*100;h+='<div class="sb" style="height:14px;margin-top:10px"><i style="width:'+Math.min(100,pc)+'%;'+(pc>100?'background:var(--warn)':'')+'"></i></div><p class="res" style="color:var(--'+(pc>100?'warn':'ok')+')">'+(pc>100?'Superaràs el pressupost en '+fmt(nx-b)+' € al mes ('+fmt(pc,0)+' %).':'Dins del pressupost: n’uses el '+fmt(pc,0)+' % ('+fmt(b-nx)+' € de marge al mes).')+'</p>';}
+ return h+'</div>';}
+function backupBox(){return '<details class="box"><summary>Còpia de seguretat de les dades</summary><p class="hint">Copia aquest text per desar-lo. Per recuperar-lo en un altre dispositiu, enganxa’l a sota i prem Importa.</p><textarea id="bk" rows="3" readonly>'+JSON.stringify(S)+'</textarea><textarea id="bi" rows="3" placeholder="Enganxa aquí les dades que vols importar"></textarea><p><button class="back" data-imp="1">Importa</button></p><p class="err" id="bm"></p></details>';}
+function leakBox(){return '<div class="box"><h2>Test de fuites en 5 passos</h2><ol><li>Tanca totes les aixetes i atura rentadora i rentaplats.</li><li>Anota la lectura exacta del comptador, decimals inclosos.</li><li>No gastis aigua durant 1–2 hores (o fes-ho abans d’anar a dormir).</li><li>Torna a mirar el comptador: si la lectura ha canviat, hi ha una fuita.</li><li>Prova la cisterna amb unes gotes de colorant: si el color arriba a la tassa sense descarregar, perd aigua.</li></ol></div>';}
+function glossBox(t){var G=t==='aigua'?[['Quota de servei','Part fixa de la factura, independent del que gastis. Cobreix el servei i el comptador.'],['Consum per trams','En molts municipis el preu per m³ puja a mesura que consumeixes més, així que reduir els consums alts estalvia proporcionalment més.'],['Cànon de l’aigua','Tribut català que finança el sanejament i les infraestructures hidràuliques.'],['Lectura estimada','Si no es pot llegir el comptador, la companyia estima el consum i ho regularitza a la factura següent. Compara-ho amb la lectura real.'],['Consum anormalment alt','Demana a la companyia la revisió del comptador i, si cal, una comprovació de fuites.']]:[['Terme de potència','Part fixa per la potència contractada (kW), consumeixis o no. Si en tens més de la que necessites, pagues de més.'],['Terme d’energia','Es paga per cada kWh consumit; amb discriminació horària depèn de l’hora (punta, pla o vall).'],['Lloguer d’equips i impostos','Inclou el lloguer del comptador, l’impost elèctric i l’IVA.'],['Lectura estimada','Si no hi ha lectura real, es factura una estimació que es regularitza després. Revisa-ho a la factura.'],['Autoconsum i excedents','Amb plaques solars, els excedents injectats a la xarxa es poden compensar segons la teva comercialitzadora.']],h='<div class="box"><h2>Entén la teva factura</h2>';
+ G.forEach(function(x){h+='<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>';});return h+'</div>';}
+function advice(t,rows){
+ var c=CFG[t],out=[],n=rows.length,s=stats(rows);
+ if(n<2){out.push(['ℹ️','Afegeix com a mínim 2 factures per veure tendències i comparacions.']);}
+ if(n>=2){var a=rows[n-1],b=rows[n-2],ca=a.q/days(a),cb=b.q/days(b),ch=(ca/cb-1)*100;
+  if(ch>10)out.push(['⚠️','El consum diari ha pujat un '+fmt(ch,0)+' % respecte a '+lab(b.m)+'.'+(t==='aigua'?' Si no ho pots explicar, comprova si hi ha una fuita.':' Revisa aparells nous, climatització o consums en espera.')]);
+  else if(ch<-5)out.push(['✅','Bona feina: has reduït el consum diari un '+fmt(-ch,0)+' % respecte a '+lab(b.m)+'.']);
+  else out.push(['ℹ️','El consum diari és estable respecte a '+lab(b.m)+' ('+(ch>=0?'+':'')+fmt(ch,1)+' %).']);
+  var mi=0;rows.forEach(function(r,i){if(r.q/days(r)>rows[mi].q/days(rows[mi]))mi=i;});
+  out.push(['ℹ️','El període de més consum diari és '+lab(rows[mi].m)+' ('+fmt(rows[mi].q/days(rows[mi]))+' '+c.u+'/dia). Centra-hi els esforços d’estalvi.']);}
+ var yy=(+rows[n-1].m.slice(0,4)-1)+rows[n-1].m.slice(4),py=rows.filter(function(r){return r.m===yy;})[0];if(py){var yc=(rows[n-1].q/days(rows[n-1]))/(py.q/days(py))*100-100;out.push([yc>5?'⚠️':'✅','Respecte a '+lab(py.m)+' (mateix mes de l’any anterior), el consum diari és un '+(yc>=0?'+':'')+fmt(yc,0)+' %.']);}
+ if(n>=3){var lp=rows[n-1].e/rows[n-1].q;if(lp>s.pu*1.1)out.push(['⚠️','El preu per '+c.u+' de l’última factura ('+fmt(lp,3)+' €) supera el teu habitual ('+fmt(s.pu,3)+' €). Revisa conceptes, tarifa o lloguer de comptador.']);}
+ if(t==='aigua'){var pers=S.aigua.pers||1,l=s.dQ*1000/pers;
+  out.push([l>110?'⚠️':'✅','Consum mitjà: '+fmt(l,0)+' L/persona i dia ('+pers+' persones). Com a referència orientativa, una llar eficient ronda els 110 L.']);}
+ else{var mk=s.dQ*30.4;
+  out.push([mk>300?'⚠️':'✅','Consum mensual equivalent: '+fmt(mk,0)+' kWh. Com a referència orientativa, una llar mitjana en gasta uns 250–300 kWh al mes.']);
+  if(s.pu>0.22)out.push(['⚠️','El cost total per kWh ('+fmt(s.pu,3)+' €) és alt: pot valer la pena comparar tarifes i revisar la potència contractada.']);}
+ return out;
+}
+function home(){
+ var h='<h1>Anàlisi de factures</h1><p class="sub">Tria quin tipus de factura vols analitzar.</p><div class="cards">';
+ ['aigua','llum'].forEach(function(t){var c=CFG[t],r=sorted(t),st=r.length?r.length+' factures · última: '+fmt(r[r.length-1].e)+' €':'Encara no hi ha factures';
+  h+='<button class="big t-'+t+'" data-go="'+t+'"><span class="ic">'+c.ic+'</span><b>'+c.t+'</b><small>'+c.d+'</small><small class="st">'+st+'</small></button>';});
+ var ty=0,nn=0;['aigua','llum'].forEach(function(x){var rr=sorted(x);if(rr.length){ty+=stats(rr).year;nn++;}});h+='</div>';if(nn===2)h+='<div class="box"><h2>Resum de la llar</h2><p class="num">'+fmt(ty,0)+' € <small>previsió anual conjunta d’aigua i llum</small></p><p class="hint">Equival a uns '+fmt(ty/12,0)+' € al mes.</p></div>';return h+backupBox()+'<p class="hint">Les dades es guarden només en aquest navegador. Usa la còpia de seguretat per passar-les a un altre dispositiu.</p>';
+}
+function detail(t){
+ var c=CFG[t],rows=sorted(t),n=rows.length,s=n?stats(rows):null,now=new Date(),dm=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2);
+ var h='<div class="t-'+t+'"><button class="back" data-go="">← Tornar a l’inici</button><h1>'+c.ic+' '+c.t+'</h1>';
+ h+='<div class="box"><h2>Afegeix una factura</h2><form id="f"><label>Mes de la factura<input name="m" type="month" required value="'+dm+'" placeholder="AAAA-MM"></label>'
+  +'<label>Consum ('+c.u+')<input name="q" type="number" step="any" min="0.01" required></label>'
+  +'<label>Import total (€)<input name="e" type="number" step="any" min="0" required></label>'
+  +'<label>Dies del període (opcional)<input name="d" type="number" step="1" min="1" max="366" placeholder="30"></label>'
+  +(t==='aigua'?'<label>Persones a la llar<input name="p" type="number" step="1" min="1" max="20" value="'+(S.aigua.pers||3)+'"></label>':'')
+  +'<button class="btn" type="submit">Afegeix</button></form><p class="err" id="err" aria-live="polite"></p>'
+  +'<p class="hint">Trobaràs aquestes dades a la factura: consum facturat, total a pagar i dies del període. Si afegeixes un mes que ja existeix, se substitueix.</p>'
+  +(n?'':'<p><button class="back" data-ex="1">Carrega dades d’exemple</button></p>')+'</div>';
+ if(n){
+  var last=rows[n-1],tot=0,mr=rows[0];rows.forEach(function(r){tot+=r.e;if(r.e>mr.e)mr=r;});
+  function k(l,v){return '<div class="k"><span>'+l+'</span><b>'+v+'</b></div>';}
+  h+='<div class="kpis">'+k('Última factura',fmt(last.e)+' €')+k('Despesa mitjana mensual',fmt(s.month)+' €')+k('Cost per dia',fmt(s.dE)+' €')
+   +k('Consum per dia',fmt(s.dQ)+' '+c.u)+k('Preu mitjà per '+c.u,fmt(s.pu,3)+' €')+k('Previsió anual',fmt(s.year,0)+' €')
+   +k('Total pagat ('+n+' factures)',fmt(tot)+' €')+k('Factura més cara ('+lab(mr.m)+')',fmt(mr.e)+' €')
+   +(t==='aigua'?k('Litres per persona i dia',fmt(s.dQ*1000/(S.aigua.pers||1),0)+' L'):k('Consum mensual equivalent',fmt(s.dQ*30.4,0)+' kWh'))+'</div>';
+  h+='<div class="box"><h2>Evolució per mesos</h2><div class="tg">';
+  MODES.forEach(function(m){h+='<button data-mode="'+m+'" aria-pressed="'+(mode===m)+'">'+mlab(m,t)+'</button>';});
+  h+='</div><div class="cw" id="cw"></div><p class="hint">'+MNOTE[mode]+' Passa el cursor (o toca) una columna per veure’n el detall.</p></div>';
+  h+='<div class="box"><h2>Anàlisi de les teves dades</h2><ul class="adv">';
+  advice(t,rows).forEach(function(a){h+='<li>'+a[0]+' '+a[1]+'</li>';});
+  h+='</ul></div>'+costBox(t,rows,s);
+  h+=budgetBox(t,rows,s);h+='<div class="box"><h2>Simulador d’estalvi</h2><label>Redueix la despesa un <b id="sp">'+sav+' %</b><input id="sv" type="range" min="5" max="30" step="5" value="'+sav+'" data-y="'+s.year+'"></label><p class="res" id="so">'+savTxt(s.year,sav)+'</p></div>';
+ }
+ h+=calcBox(t,s)+(t==='aigua'?leakBox():'');
+ h+='<div class="box"><h2>Consells per reduir la despesa</h2><ul>';
+ c.tips.forEach(function(x){h+='<li>'+x+'</li>';});
+ h+='</ul></div>'+glossBox(t);
+ if(n){
+  h+='<div class="box"><h2>Historial</h2><div class="sc"><table><tr><th>Mes</th><th>Dies</th><th>Consum ('+c.u+')</th><th>Import (€)</th><th>€/'+c.u+'</th><th>'+c.u+'/dia</th><th></th></tr>';
+  rows.slice().reverse().forEach(function(r){var hi=n>=3&&r.q/days(r)>s.dQ*1.25;h+='<tr><td>'+lab(r.m)+(hi?'<span class="tag">Alt</span>':'')+'</td><td>'+days(r)+'</td><td>'+fmt(r.q)+'</td><td>'+fmt(r.e)+'</td><td>'+fmt(r.e/r.q,3)+'</td><td>'+fmt(r.q/days(r))+'</td><td><button class="del ed" data-edit="'+r.m+'">Edita</button> <button class="del" data-del="'+r.m+'" aria-label="Elimina '+lab(r.m)+'">Elimina</button></td></tr>';});
+  h+='</table></div><p class="hint">«Alt» marca les factures amb un consum diari més d’un 25 % per sobre de la mitjana.</p></div>';
+ }
+ return h+'</div>';
+}
+function savTxt(y,p){return 'Estalvi estimat: '+fmt(y*p/100)+' € a l’any ('+fmt(y*p/1200)+' € al mes).';}
+var app=document.getElementById('app'),shell=document.getElementById('shell'),view='auto',theme='auto';
+try{view=localStorage.getItem('factures-view')||'auto';theme=localStorage.getItem('factures-theme')||'auto';}catch(x){}
+function effMode(){return view==='auto'?(window.innerWidth<=640?'mobile':'pc'):view;}
+function applyView(){var r=document.documentElement;r.setAttribute('data-mode',effMode());if(theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',theme);}
+function bars(){var t=route(),h='<span class="vlab">Vista</span>',TN={auto:'automàtic',light:'clar',dark:'fosc'},TI={auto:'🌗',light:'☀️',dark:'🌙'};
+ [['auto','Auto'],['pc','🖥️ Ordinador'],['mobile','📱 Mòbil']].forEach(function(v){h+='<button data-vw="'+v[0]+'" aria-pressed="'+(view===v[0])+'">'+v[1]+'</button>';});
+ h+='<button data-th="1" aria-label="Canvia el tema" title="Tema: '+TN[theme]+'">'+TI[theme]+'</button>';
+ document.getElementById('vb').innerHTML=h;
+ document.getElementById('bn').innerHTML=[['','🏠','Inici'],['aigua','💧','Aigua'],['llum','⚡','Llum']].map(function(x){return '<button data-go="'+x[0]+'" aria-pressed="'+(t===x[0])+'"><span>'+x[1]+'</span>'+x[2]+'</button>';}).join('');}
+function route(){var h=location.hash.slice(1);return CFG[h]?h:'';}
+function render(){var t=route();applyView();bars();app.innerHTML=t?detail(t):home();if(t){drawChart();calc();}}
+window.addEventListener('hashchange',function(){render();window.scrollTo(0,0);});
+app.addEventListener('click',function(ev){
+ var b=ev.target.closest('button');if(!b)return;var t=route();
+ if(b.hasAttribute('data-go')){location.hash=b.getAttribute('data-go');return;}
+ if(b.hasAttribute('data-mode')){mode=b.getAttribute('data-mode');render();return;}
+ if(b.hasAttribute('data-edit')){var rr=S[t].rows.filter(function(r){return r.m===b.getAttribute('data-edit');})[0],fe=document.getElementById('f');if(rr&&fe){fe.elements['m'].value=rr.m;fe.elements['q'].value=rr.q;fe.elements['e'].value=rr.e;fe.elements['d'].value=rr.d||'';fe.scrollIntoView({behavior:'smooth',block:'center'});}return;}
+ if(b.hasAttribute('data-imp')){var bm=document.getElementById('bm');try{var o=JSON.parse(document.getElementById('bi').value),ok=true;['aigua','llum'].forEach(function(x){if(!o[x]||!Array.isArray(o[x].rows))ok=false;});if(!ok)throw 0;['aigua','llum'].forEach(function(x){o[x].rows=o[x].rows.filter(function(r){return r&&typeof r.m==='string'&&r.m.length===7&&r.m.charAt(4)==='-'&&+r.m.slice(5)>=1&&+r.m.slice(5)<=12&&r.q>0&&r.e>=0;});o[x].pers=o[x].pers>=1?o[x].pers:3;});S=o;save();render();}catch(x){bm.textContent='Les dades enganxades no són vàlides.';}return;}
+ if(b.hasAttribute('data-del')){var m=b.getAttribute('data-del');S[t].rows=S[t].rows.filter(function(r){return r.m!==m;});save();render();return;}
+ if(b.hasAttribute('data-ex')){
+  var ms=['2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10'],ds=[31,30,31,30,31,31,30,31];
+  var qs=t==='aigua'?[9.1,8.7,9.4,9.8,10.6,12.9,14.2,15.1]:[262,248,231,205,198,215,264,312];
+  S[t].rows=ms.map(function(m,i){var e=t==='aigua'?8.5+qs[i]*2.1:9+qs[i]*0.16;return{m:m,q:qs[i],e:Math.round(e*100)/100,d:ds[i]};});
+  save();render();}
+});
+app.addEventListener('submit',function(ev){
+ ev.preventDefault();var t=route();if(!t)return;var f=ev.target,el=f.elements,err=document.getElementById('err');
+ var m=el['m'].value,q=parseFloat(el['q'].value),e=parseFloat(el['e'].value),d=el['d'].value?parseInt(el['d'].value,10):null;
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)){err.textContent='Indica el mes amb el format AAAA-MM (per exemple, 2026-11).';return;}
+ if(!(q>0)||!isFinite(q)){err.textContent='El consum ha de ser un número més gran que 0.';return;}
+ if(!(e>=0)||!isFinite(e)){err.textContent='L’import ha de ser un número igual o superior a 0.';return;}
+ if(d!==null&&!(d>=1&&d<=366)){err.textContent='Els dies del període han de ser entre 1 i 366.';return;}
+ if(el['p']){var p=parseInt(el['p'].value,10);S.aigua.pers=p>=1&&p<=20?p:3;}
+ S[t].rows=S[t].rows.filter(function(r){return r.m!==m;});
+ var wm='',ex=S[t].rows;if(ex.length>=3){var sd=0,sq=0;ex.forEach(function(r){sd+=days(r);sq+=r.q;});var ra=(q/(d||30))/(sq/sd);if(ra>3||ra<1/3)wm='Atenció: el consum diari d’aquesta factura és molt diferent de l’habitual. Revisa que els números siguin correctes (ja s’ha desat).';}
+ S[t].rows.push({m:m,q:q,e:e,d:d});save();render();document.getElementById('err').textContent=wm;
+});
+app.addEventListener('input',function(ev){
+ if(ev.target.id==='sv'){sav=+ev.target.value;document.getElementById('sp').textContent=sav+' %';document.getElementById('so').textContent=savTxt(+ev.target.getAttribute('data-y'),sav);}
+});
+app.addEventListener('pointerover',function(ev){var h=ev.target;if(h.classList&&h.classList.contains('hit'))showTip(h);});
+app.addEventListener('pointerdown',function(ev){var h=ev.target;if(h.classList&&h.classList.contains('hit'))showTip(h);else hideTip();});
+app.addEventListener('pointerout',function(ev){var h=ev.target;if(ev.pointerType==='mouse'&&h.classList&&h.classList.contains('hit'))hideTip();});
+app.addEventListener('input',function(ev){if(ev.target.classList&&ev.target.classList.contains('ci'))calc();});
+app.addEventListener('change',function(ev){if(ev.target.id==='bud'){var t=route(),v=parseFloat(ev.target.value);S[t].bud=v>0?v:0;save();render();}});
+shell.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b||app.contains(b))return;
+ if(b.hasAttribute('data-go')){location.hash=b.getAttribute('data-go');window.scrollTo(0,0);}
+ else if(b.hasAttribute('data-vw')){view=b.getAttribute('data-vw');try{localStorage.setItem('factures-view',view);}catch(x){}render();}
+ else if(b.hasAttribute('data-th')){theme=theme==='auto'?'light':theme==='light'?'dark':'auto';try{localStorage.setItem('factures-theme',theme);}catch(x){}render();}});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){var m=document.documentElement.getAttribute('data-mode');applyView();if(m!==effMode())render();else drawChart();},150);});
+render();
+</script>
+</body>
+</html>
